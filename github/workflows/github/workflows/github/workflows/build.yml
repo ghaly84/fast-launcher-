@@ -1,0 +1,15 @@
+name: Build Tizen WGT
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create Icon and Package WGT
+        run: |
+          python3 -c "import zlib, struct; open('icon.png','wb').write(b'\x89PNG\r\n\x1a\n'+struct.pack('>I4sIIBBBBB',13,b'IHDR',117,117,8,2,0,0,0)+struct.pack('>I',zlib.crc32(b'IHDR'+struct.pack('>IIBBBBB',117,117,8,2,0,0,0)))+struct.pack('>I4s',len(zlib.compress(b''.join(b'\x00'+b'\x0f\x17\x2a'*117 for _ in range(117)))),b'IDAT')+zlib.compress(b''.join(b'\x00'+b'\x0f\x17\x2a'*117 for _ in range(117)))+struct.pack('>I',zlib.crc32(b'IDAT'+zlib.compress(b''.join(b'\x00'+b'\x0f\x17\x2a'*117 for _ in range(117)))))+struct.pack('>I4sI',0,b'IEND',zlib.crc32(b'IEND')))"
+          zip -r FastLauncher.wgt config.xml index.html icon.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FastLauncher
+          path: FastLauncher.wgt
