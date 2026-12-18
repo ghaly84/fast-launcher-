@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://yourdomain/XiaomiStyleLauncher" version="1.0.0" viewmodes="maximized">
-    <tizen:application id="xilauncher.main" package="xilauncher" required_version="2.3"/>
+<widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://yourdomain/CleanFrame" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="cleanframe.main" package="cleanframe" required_version="2.3"/>
     <content src="index.html"/>
     <feature name="http://tizen.org"/>
     <icon src="icon.png"/>
