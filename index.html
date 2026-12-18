@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Fast Launcher</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a 70%);
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 50px 70px;
+            overflow: hidden;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { font-size: 28px; font-weight: 600; color: #94a3b8; letter-spacing: 1px; }
+        .clock { font-size: 42px; font-weight: 300; color: #e2e8f0; }
+        main { margin-bottom: 60px; }
+        .section-title { font-size: 22px; color: #94a3b8; margin-bottom: 25px; font-weight: 500; }
+        .apps-row {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+        .app-card {
+            width: 230px;
+            height: 135px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            border: 3px solid transparent;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        .app-card.focused {
+            transform: scale(1.12);
+            border-color: #ffffff;
+            box-shadow: 0 15px 35px rgba(255,255,255,0.25);
+        }
+        .app-sub { font-size: 14px; font-weight: 400; opacity: 0.85; margin-top: 6px; }
+        /* ألوان البطاقات على غرار شاومي ستيك */
+        .yt { background: linear-gradient(135deg, #ef4444, #991b1b); }
+        .nf { background: linear-gradient(135deg, #dc2626, #7f1d1d); }
+        .sh { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+        .pr { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+        .xm { background: linear-gradient(135deg, #f97316, #c2410c); }
+        .st { background: linear-gradient(135deg, #475569, #1e293b); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">TV HOME</div>
+        <div class="clock" id="clock">12:00</div>
+    </header>
+
+    <main>
+        <div class="section-title">التطبيقات المفضلة</div>
+        <div class="apps-row" id="appsRow">
+            <div class="app-card yt focused" data-appid="111299001912">
+                <span>YouTube</span>
+                <span class="app-sub">فيديو</span>
+            </div>
+            <div class="app-card nf" data-appid="3201907018807">
+                <span>Netflix</span>
+                <span class="app-sub">أفلام ومسلسلات</span>
+            </div>
+            <div class="app-card sh" data-appid="3201806016390">
+                <span>Shahid</span>
+                <span class="app-sub">شاهد VIP</span>
+            </div>
+            <div class="app-card pr" data-appid="3201910019365">
+                <span>Prime Video</span>
+                <span class="app-sub">أمازون</span>
+            </div>
+            <div class="app-card xm" data-action="hdmi">
+                <span>Xiaomi Stick</span>
+                <span class="app-sub">مدخل HDMI</span>
+            </div>
+            <div class="app-card st" data-appid="org.tizen.tv-settings">
+                <span>الإعدادات</span>
+                <span class="app-sub">نظام التلفزيون</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const cards = document.querySelectorAll('.app-card');
+        let currentIndex = 0;
+
+        function updateFocus() {
+            cards.forEach((c, idx) => c.classList.toggle('focused', idx === currentIndex));
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function launchSelected() {
+            const selected = cards[currentIndex];
+            const appId = selected.getAttribute('data-appid');
+            const action = selected.getAttribute('data-action');
+
+            if (action === 'hdmi') {
+                // فتح قائمة المصادر للانتقال لشاومي ستيك
+                try { tizen.application.launch('com.samsung.tv.source'); } catch(e) {}
+                return;
+            }
+            if (appId && typeof tizen !== 'undefined') {
+                tizen.application.launch(appId, () => {}, (err) => {
+                    alert('التطبيق غير مثبت على التلفزيون');
+                });
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            // في الاتجاه العربي RTL: السهم الأيسر ينقل لليمين في المصفوفة
+            if (e.keyCode === 37) { // Left Arrow
+                currentIndex = (currentIndex + 1) % cards.length;
+                updateFocus();
+            } else if (e.keyCode === 39) { // Right Arrow
+                currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+                updateFocus();
+            } else if (e.keyCode === 13) { // Enter / OK
+                launchSelected();
+            }
+        });
+    </script>
+</body>
+</html>
